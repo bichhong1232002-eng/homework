@@ -6,6 +6,16 @@
    Khi đã kết nối, giáo viên bật/tắt chia sẻ ở trang teacher.html (hoặc tick ô trong Google Sheet). */
 window.LESSONS = [
   {
+    id: "18",
+    title: "Lesson 18: Common Phrases",
+    vi: "Mẫu câu thông dụng",
+    level: "A1",
+    color: "mint",
+    covers: ["lessons/18/img/Do_housework.jpg", "lessons/18/img/Cook_dinner.jpg", "lessons/18/img/Hang_out.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
     id: "19",
     title: "Lesson 19: Clothes and Shopping",
     vi: "Quần áo và mua sắm",
