@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài giảng & Bài tập tiếng Anh giao tiếp</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="top"></div>
+<div class="wrap">
+  <section class="hero">
+    <div style="flex:1;min-width:240px">
+      <h1>Lessons &amp; Homework<small class="vi-sub" style="font-size:16px">Bài giảng và bài tập về nhà</small></h1>
+      <p>Chọn bài học để xem lại <b>bài giảng</b> hoặc làm <b>bài tập về nhà</b>. Nhập Full name (họ tên) và Class (lớp) một lần, trang sẽ tự nhớ.</p>
+    </div>
+    <div style="width:100%" id="studentSlot"></div>
+  </section>
+  <div id="msg"></div>
+  <h2 style="color:#5a2a7a;margin:18px 4px 0">📚 Các bài học</h2>
+  <div class="grid" id="grid"><p class="note">Đang tải danh sách bài…</p></div>
+  <div id="reviewSlot"></div>
+</div>
+<footer class="site"><a href="teacher.html">👩‍🏫 Trang giáo viên</a></footer>
+<script src="config.js"></script>
+<script src="lessons/index.js"></script>
+<script src="assets/voice.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(async function () {
+  const { el, CFG, studentBox, getVisibility } = App;
+  document.getElementById("top").append(App.topbar());
+  document.getElementById("studentSlot").append(studentBox());
+  const { map, source } = await getVisibility();
+  const grid = document.getElementById("grid"); grid.innerHTML = "";
+  if (source === "error") document.getElementById("msg").append(el("div", { class: "warn" }, "⚠️ Không tải được danh sách bài đã chia sẻ. Hãy kiểm tra kết nối mạng rồi tải lại trang."));
+  const list = (window.LESSONS || []).filter(l => map[l.id] && (map[l.id].lecture || map[l.id].homework));
+  if (!list.length) grid.append(el("div", { class: "locked" }, "📭 Giáo viên chưa chia sẻ bài nào. Hãy quay lại sau nhé!"));
+  list.forEach(l => {
+    const v = map[l.id];
+    grid.append(el("article", { class: "lcard", "data-c": l.color || "lav" },
+      el("div", { class: "cov" }, (l.covers || []).slice(0, 3).map(src => el("img", { src, alt: "", loading: "lazy" }))),
+      el("div", { class: "bd" },
+        el("h3", {}, l.title), el("div", { class: "meta" }, (l.vi || "") + (l.level ? " · Trình độ " + l.level : "")),
+        el("div", { class: "acts" },
+          v.lecture ? el("a", { class: "a-lec", href: "lesson.html?id=" + encodeURIComponent(l.id) + "&tab=lecture" }, "📘 Lesson") : null,
+          v.homework ? el("a", { class: "a-hw", href: "lesson.html?id=" + encodeURIComponent(l.id) + "&tab=homework" }, "✏️ Homework") : null))));
+  });
+  const hwCount = (window.LESSONS || []).filter(l => map[l.id] && map[l.id].homework).length;
+  if (hwCount) document.getElementById("reviewSlot").append(el("article", { class: "lcard", "data-c": "lemon", style: "margin:6px 0 20px" },
+    el("div", { class: "bd" }, el("h3", {}, "🎯 Ôn tập tổng hợp"),
+      el("div", { class: "meta" }, "20 câu hỏi ngẫu nhiên từ " + hwCount + " bài đã học. Mỗi lần làm là một đề mới."),
+      el("div", { class: "acts" }, el("a", { class: "a-hw", href: "review.html" }, "Start review")))));
+})();
+</script>
+</body>
+</html>

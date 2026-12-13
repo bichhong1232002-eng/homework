@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập tổng hợp</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="top"></div>
+<div class="wrap">
+  <section class="hero">
+    <div style="flex:1;min-width:240px"><h1>🎯 Ôn tập tổng hợp</h1><p>20 câu hỏi ngẫu nhiên từ các bài đã học. Bấm "New quiz" để đổi câu hỏi.</p></div>
+    <div style="width:100%" id="studentSlot"></div>
+  </section>
+  <div id="content"><p class="note">Đang chuẩn bị đề…</p></div>
+</div>
+<script src="config.js"></script>
+<script src="lessons/index.js"></script>
+<script src="assets/voice.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+(async function () {
+  const { el, shuffle, store, studentBox, getVisibility, loadLesson } = App;
+  document.getElementById("top").append(App.topbar());
+  document.getElementById("studentSlot").append(studentBox());
+  const content = document.getElementById("content");
+  const { map } = await getVisibility();
+  const metas = (window.LESSONS || []).filter(l => map[l.id] && map[l.id].homework);
+  if (!metas.length) { content.innerHTML = ""; content.append(el("div", { class: "locked" }, "📭 Chưa có bài tập nào được chia sẻ.")); return; }
+  const lessons = [];
+  for (const m of metas) { try { lessons.push(await loadLesson(m.id)); } catch (e) {} }
+
+  /* Build a pool: existing mcq items (not image/listen-only duplicates) + generated picture questions */
+  function pool() {
+    const out = [];
+    lessons.forEach(L => {
+      const tag = L.title.split("·")[0].trim();
+      L.parts.forEach(p => p.blocks.forEach(b => (b.items || []).forEach(it => {
+        if (it.t === "mcq" && !it.compact) out.push(Object.assign({}, it, { id: "r" + L.id + "_" + it.id, img: it.img ? L.base + "img/" + it.img + ".jpg" : null, pre: "[" + tag + "] " }));
+        if (it.t === "type" && !it.say) out.push(Object.assign({}, it, { id: "r" + L.id + "_" + it.id, pre: "[" + tag + "] " }));
+      })));
+      const words = L.vocab.filter(v => v.img);
+      words.forEach(v => {
+        const wrong = shuffle(words.filter(x => x !== v)).slice(0, 3).map(x => x.w);
+        const o = shuffle([v.w].concat(wrong));
+        out.push({ t: "mcq", id: "r" + L.id + "_v_" + v.img, img: L.base + "img/" + v.img + ".jpg", q: "What's this in English?", o, a: o.indexOf(v.w), e: v.w + " = " + v.vi + ".", pre: "[" + tag + "] " });
+        const o2 = shuffle([v.vi].concat(shuffle(words.filter(x => x !== v)).slice(0, 2).map(x => x.vi)));
+        out.push({ t: "mcq", id: "r" + L.id + "_m_" + v.img, q: "\"" + v.w + "\" nghĩa là gì?", say: v.say || v.w, o: o2, a: o2.indexOf(v.vi), e: v.w + " = " + v.vi + ".", pre: "[" + tag + "] " });
+      });
+    });
+    return out;
+  }
+  function newSet() {
+    const items = shuffle(pool()).slice(0, 20);
+    const set = { created: Date.now(), items };
+    store.set("review_set", set); store.set("review_ans", {}); return set;
+  }
+  function render(set) {
+    content.innerHTML = "";
+    const lessonLike = { base: "", vocab: lessons.flatMap(l => l.vocab) };
+    const parts = [{ id: "rv", n: "★", t: "Ôn tập " + set.items.length + " câu", c: "lemon", blocks: [{ items: set.items }] }];
+    const root = el("div"); content.append(el("div", { class: "row", style: "justify-content:flex-end;margin:6px 0" }, el("button", { class: "btn-soft", type: "button", onclick: () => { if (confirm("Tạo đề mới? Câu trả lời của đề hiện tại sẽ bị xóa.")) render(newSet()); } }, "🔀 New quiz")), root);
+    Homework.mount(root, { lesson: lessonLike, parts, key: "review_ans", lessonId: "review", title: "Ôn tập tổng hợp (" + lessons.map(l => l.title.split("·")[0].trim()).join(", ") + ")", barTitle: "🎯 Ôn tập" });
+  }
+  render(store.get("review_set", null) || newSet());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài học</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="top"></div>
+<div class="wrap">
+  <section class="hero" id="hero">
+    <div style="flex:1;min-width:240px"><h1 id="title">Đang tải…</h1><p id="sub" class="note"></p></div>
+    <div style="width:100%" id="studentSlot"></div>
+  </section>
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
+<script src="config.js"></script>
+<script src="lessons/index.js"></script>
+<script src="assets/voice.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+(async function () {
+  const { el, spk, say, param, studentBox, getVisibility, loadLesson, store } = App;
+  document.getElementById("top").append(App.topbar());
+  const id = param("id"); const preview = param("preview") === "1";
+  const meta = (window.LESSONS || []).find(l => l.id === id);
+  const content = document.getElementById("content");
+  if (!meta) { content.append(el("div", { class: "locked" }, "Không tìm thấy bài học. ", el("a", { href: "index.html" }, "Về trang chủ"))); return; }
+  document.title = meta.title; document.getElementById("title").textContent = meta.title;
+  document.getElementById("sub").textContent = (meta.vi || "") + (meta.level ? " · Trình độ " + meta.level : "");
+  const { map } = await getVisibility();
+  const vis = preview ? { lecture: true, homework: true } : (map[id] || { lecture: false, homework: false });
+  if (preview) document.getElementById("hero").append(el("div", { class: "warn", style: "width:100%" }, "👁 Chế độ xem trước của giáo viên: học viên chỉ thấy phần đã được chia sẻ."));
+  if (!vis.lecture && !vis.homework) { content.append(el("div", { class: "locked" }, "🔒 Bài này chưa được giáo viên chia sẻ. ", el("a", { href: "index.html" }, "Về trang chủ"))); return; }
+  let L;
+  try { L = await loadLesson(id); } catch (e) { content.append(el("div", { class: "locked" }, "⚠️ " + e.message)); return; }
+  const IMG = n => L.base + "img/" + n + (/\.\w{2,4}$/.test(n) ? "" : ".jpg");
+  const vocabByW = w => L.vocab.find(v => v.w === w);
+
+  function lecture() {
+    const box = el("div");
+    (L.lecture || []).forEach((s, i) => {
+      const body = el("div", { class: "pbody" });
+      box.append(el("section", { class: "part", "data-c": s.c || "lav" }, el("div", { class: "phead" }, el("div", { class: "pnum" }, String(i + 1)), el("h2", {}, s.title)), body));
+      if (s.type === "vocab") {
+        if (s.audio) body.append(el("div", { class: "audbox" }, el("b", {}, "🎧 " + s.audio.label), el("audio", { controls: true, preload: "none", src: L.base + s.audio.src })));
+        const g = el("div", { class: "vgrid" });
+        s.words.map(vocabByW).filter(Boolean).forEach(v => g.append(el("div", { class: "vcard" }, el("img", { src: IMG(v.img), alt: v.w, loading: "lazy" }),
+          el("div", { class: "cap" }, el("b", {}, v.w), el("small", { class: "note" }, v.ipa || ""), el("span", { class: "vi" }, v.vi), spk(v.say || v.w, v.w)))));
+        body.append(g);
+      } else if (s.type === "dialogs") {
+        s.groups.forEach(gr => {
+          const first = gr.lines[0][0];
+          body.append(el("div", { class: "sub" }, el("h3", {}, gr.title)),
+            el("div", { class: "dialog" }, gr.lines.map(([w, t]) => el("div", { class: "bub " + (w === first ? "l" : "r") }, el("b", {}, w), t, " ", spk(t)))),
+            el("button", { class: "btn-soft", type: "button", onclick: () => { speechSynthesis && speechSynthesis.cancel(); gr.lines.forEach(([w, t]) => say(t, { queue: true, voice: w === first ? 0 : 1 })); } }, "▶ Play"));
+        });
+      } else if (s.type === "grammar") {
+        s.items.forEach(g => { body.append(el("div", { class: "rule" }, g.rule)); g.ex.forEach(x => body.append(el("div", { class: "ex" }, spk(x), el("i", {}, x)))); if (g.note) body.append(el("div", { class: "tip" }, "💡 " + g.note)); });
+      } else if (s.type === "compare") {
+        body.append(el("div", { class: "phr" }, s.items.map(([term, ex, sample]) => el("div", { class: "phrcard", style: "flex-direction:column" }, el("b", { style: "font-size:19px;color:var(--cd)" }, term), el("span", {}, ex), el("div", { class: "ex" }, spk(sample), el("i", {}, sample))))));
+      } else if (s.type === "images") {
+        body.append(el("div", { class: "reading" }, s.images.map(x => el("img", { src: IMG(x.src), alt: x.alt || "", loading: "lazy" }))));
+      } else if (s.type === "phrases") {
+        body.append(el("div", { class: "phr" }, s.phrases.map(([grp, en, vi]) => el("div", { class: "phrcard" }, spk(en.split(" / ")[0]), el("div", {}, el("div", { class: "grp" }, grp), el("b", {}, en), el("span", {}, vi))))));
+      } else if (s.type === "table") {
+        body.append(el("div", { class: "scroll" }, el("table", { class: "uk" }, el("thead", {}, el("tr", {}, s.table.head.map(h => el("th", {}, h)))), el("tbody", {}, s.table.rows.map(r => el("tr", {}, r.map(c => el("td", {}, c))))))));
+      }
+      if (s.note) body.append(el("div", { class: "tip" }, "💡 " + s.note));
+    });
+    if (vis.homework) box.append(el("div", { style: "text-align:center;margin:20px 0" }, el("button", { class: "btn-main", type: "button", onclick: () => show("homework") }, "✏️ Do the homework")));
+    return box;
+  }
+
+  const tabs = document.getElementById("tabs"); const btns = {};
+  function show(tab) {
+    if (!vis[tab]) tab = vis.lecture ? "lecture" : "homework";
+    Object.entries(btns).forEach(([k, b]) => b.classList.toggle("on", k === tab));
+    const head = tab === "homework" ? App.hwTitle(meta.title) : meta.title;
+    document.getElementById("title").textContent = head; document.title = head;
+    content.innerHTML = "";
+    if (tab === "lecture") content.append(lecture());
+    else { const root = el("div"); content.append(root); Homework.mount(root, { lesson: L, parts: L.parts, key: "hw_" + id, lessonId: id, title: App.hwTitle(meta.title), barTitle: "✏️ " + App.hwTitle(meta.title.split(":")[0].trim()) }); }
+    history.replaceState(null, "", "lesson.html?id=" + encodeURIComponent(id) + "&tab=" + tab + (preview ? "&preview=1" : ""));
+  }
+  if (vis.lecture) tabs.append(btns.lecture = el("button", { type: "button", onclick: () => show("lecture") }, "📘 Lesson · Bài giảng"));
+  if (vis.homework) tabs.append(btns.homework = el("button", { type: "button", onclick: () => show("homework") }, "✏️ Homework · Bài tập"));
+  if (vis.homework) document.getElementById("studentSlot").append(studentBox());
+  show(param("tab") || (vis.lecture ? "lecture" : "homework"));
+})();
+</script>
+</body>
+</html>

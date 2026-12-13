@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trang giáo viên</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="top"></div>
+<div class="wrap">
+  <section class="hero"><div style="flex:1"><h1>👩‍🏫 Trang giáo viên</h1><p>Chọn bài nào học viên được xem, xem trước bài và xem điểm học viên đã nộp.</p></div></section>
+  <div id="app"></div>
+</div>
+<script src="config.js"></script>
+<script src="lessons/index.js"></script>
+<script src="assets/voice.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const { el, toast, hasBackend, apiPost } = App;
+  document.getElementById("top").append(App.topbar());
+  const app = document.getElementById("app");
+  let PW = ""; try { PW = sessionStorage.getItem("tpw") || ""; } catch (e) {}
+  let DATA = null;
+
+  function previewLinks(l) {
+    return el("div", { class: "row" },
+      el("a", { href: "lesson.html?id=" + encodeURIComponent(l.id) + "&tab=lecture&preview=1", target: "_blank" }, "Xem bài giảng"), " · ",
+      el("a", { href: "lesson.html?id=" + encodeURIComponent(l.id) + "&tab=homework&preview=1", target: "_blank" }, "Xem bài tập"));
+  }
+
+  function noBackend() {
+    app.append(el("div", { class: "warn" }, "⚠️ Trang chưa kết nối Google Sheets (APPS_SCRIPT_URL trong config.js đang để trống). Học viên vẫn làm bài được nhưng điểm không tự gửi về. Hãy làm theo hướng dẫn cài đặt để bật tính năng này."));
+    const t = el("table", { class: "ttable" }, el("tr", {}, el("th", {}, "Bài"), el("th", {}, "Bài giảng"), el("th", {}, "Bài tập"), el("th", {}, "Xem trước")));
+    (window.LESSONS || []).forEach(l => t.append(el("tr", {}, el("td", {}, l.title), el("td", {}, l.shareLecture ? "✅ Đang chia sẻ" : "🔒 Ẩn"), el("td", {}, l.shareHomework ? "✅ Đang chia sẻ" : "🔒 Ẩn"), el("td", {}, previewLinks(l)))));
+    app.append(el("div", { class: "panel" }, el("h2", { style: "margin-top:0" }, "📚 Danh sách bài"), el("p", { class: "note" }, "Khi chưa kết nối Google Sheets, bật/tắt chia sẻ bằng cách sửa shareLecture / shareHomework (true = chia sẻ, false = ẩn) trong file lessons/index.js."), el("div", { class: "scroll" }, t)));
+  }
+
+  function login(msg) {
+    app.innerHTML = "";
+    const pw = el("input", { type: "password", placeholder: "Mật khẩu giáo viên", "aria-label": "Mật khẩu giáo viên", style: "font:inherit;padding:10px 12px;border:2px solid #d8cfe8;border-radius:12px;flex:1 1 200px" });
+    const go = el("button", { class: "btn-main", type: "button", onclick: () => { PW = pw.value; load(); } }, "Đăng nhập");
+    pw.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
+    app.append(el("div", { class: "panel" }, el("h2", { style: "margin-top:0" }, "🔑 Đăng nhập"), msg ? el("div", { class: "fb bad" }, msg) : null, el("div", { class: "row" }, pw, go),
+      el("p", { class: "note" }, "Mật khẩu là TEACHER_PASSWORD bạn đặt trong Google Apps Script.")));
+    pw.focus();
+  }
+
+  async function load() {
+    app.innerHTML = ""; app.append(el("p", { class: "note" }, "Đang tải dữ liệu…"));
+    try {
+      const res = await apiPost({ action: "admin", password: PW });
+      if (!res.ok) { try { sessionStorage.removeItem("tpw"); } catch (e) {} return login(res.error === "wrong_password" ? "Sai mật khẩu." : "Lỗi: " + res.error); }
+      try { sessionStorage.setItem("tpw", PW); } catch (e) {}
+      DATA = res; render();
+    } catch (e) { login("Không kết nối được Google Apps Script. Kiểm tra lại đường link trong config.js. (" + e.message + ")"); }
+  }
+
+  async function setShare(l, key, val, box) {
+    box.disabled = true;
+    const cur = DATA.lessons[l.id] || { lecture: false, homework: false };
+    const next = Object.assign({}, cur, { [key]: val });
+    try {
+      const res = await apiPost({ action: "setShare", password: PW, id: l.id, title: l.title, lecture: next.lecture, homework: next.homework });
+      if (!res.ok) throw new Error(res.error);
+      DATA.lessons[l.id] = next; toast(val ? "Đã chia sẻ cho học viên." : "Đã ẩn khỏi học viên.");
+    } catch (e) { box.checked = !val; toast("Chưa lưu được: " + e.message); }
+    box.disabled = false;
+  }
+
+  function render() {
+    app.innerHTML = "";
+    const t = el("table", { class: "ttable" }, el("tr", {}, el("th", {}, "Bài"), el("th", {}, "Bài giảng"), el("th", {}, "Bài tập"), el("th", {}, "Xem trước")));
+    (window.LESSONS || []).forEach(l => {
+      const cur = DATA.lessons[l.id] || { lecture: false, homework: false };
+      const sw = key => { const c = el("input", { type: "checkbox" }); c.checked = !!cur[key]; c.addEventListener("change", () => setShare(l, key, c.checked, c)); return el("label", { class: "switch" }, c, "Chia sẻ"); };
+      t.append(el("tr", {}, el("td", {}, el("b", {}, l.title), el("div", { class: "note" }, "Mã bài: " + l.id)), el("td", {}, sw("lecture")), el("td", {}, sw("homework")), el("td", {}, previewLinks(l))));
+    });
+    app.append(el("div", { class: "panel" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { style: "margin:0" }, "📚 Bài giảng & bài tập"),
+      el("button", { type: "button", onclick: () => { try { sessionStorage.removeItem("tpw"); } catch (e) {} PW = ""; login(); } }, "Đăng xuất")),
+      el("p", { class: "note" }, "Tick \"Chia sẻ\" để học viên thấy bài. Bỏ tick để ẩn. Thay đổi có hiệu lực khi học viên tải lại trang."), el("div", { class: "scroll" }, t)));
+    renderResults();
+  }
+
+  function audioList(text) {
+    const lines = String(text || "").split("\n"); const items = [];
+    for (let i = 0; i < lines.length; i++) { const u = lines[i + 1] || ""; if (/^https:\/\//.test(u)) { items.push([lines[i], u]); i++; } }
+    if (!items.length) return null;
+    return el("div", { style: "margin-top:6px" }, el("b", {}, "🎙 Bài nói (" + items.length + "):"), el("ul", { style: "margin:4px 0;padding-left:18px" }, items.map(([q, u]) => el("li", {}, q + " · ", el("a", { href: u, target: "_blank", rel: "noopener" }, "▶ Nghe")))));
+  }
+  function renderResults() {
+    const rows = (DATA.results || []).slice().reverse();
+    const lessonSel = el("select", { "aria-label": "Lọc theo bài", style: "font:inherit;padding:10px;border-radius:12px;border:2px solid #d8cfe8" }, el("option", { value: "" }, "Tất cả bài"));
+    [...new Set(rows.map(r => r.lessonTitle))].forEach(x => lessonSel.append(el("option", { value: x }, x)));
+    const q = el("input", { type: "text", placeholder: "Tìm theo tên hoặc lớp…", "aria-label": "Tìm học viên" });
+    const box = el("div", { class: "scroll" });
+    function draw() {
+      const f = rows.filter(r => (!lessonSel.value || r.lessonTitle === lessonSel.value) && (!q.value || (r.name + " " + r.cls).toLowerCase().includes(q.value.toLowerCase())));
+      box.innerHTML = "";
+      if (!f.length) { box.append(el("p", { class: "note" }, "Chưa có bài nộp nào.")); return; }
+      const t = el("table", { class: "ttable" }, el("tr", {}, ["Thời gian", "Học viên", "Lớp", "Bài", "Điểm", "Chi tiết"].map(h => el("th", {}, h))));
+      f.forEach(r => {
+        const det = el("details", {}, el("summary", {}, "Xem"), el("div", { class: "note" }, el("b", {}, "Từng phần: "), r.parts || "-"),
+          r.wrong ? el("div", { class: "note", style: "white-space:pre-wrap;margin-top:6px" }, el("b", {}, "Câu sai:\n"), r.wrong) : null,
+          r.writing ? el("div", { style: "white-space:pre-wrap;margin-top:6px;background:#faf8ff;padding:8px;border-radius:10px" }, el("b", {}, "Bài viết:\n"), r.writing) : null,
+          audioList(r.audio));
+        t.append(el("tr", {}, el("td", {}, r.time ? new Date(r.time).toLocaleString("vi-VN") : ""), el("td", {}, el("b", {}, r.name)), el("td", {}, r.cls || ""), el("td", {}, r.lessonTitle),
+          el("td", {}, el("span", { class: "badge" + (r.percent >= 50 ? "" : " gray") }, r.score + "/" + r.total + " · " + r.percent + "%"), r.audio && /https:/.test(r.audio) ? el("div", { class: "note" }, "🎙 có bài nói") : null), el("td", {}, det)));
+      });
+      box.append(t);
+    }
+    lessonSel.addEventListener("change", draw); q.addEventListener("input", draw);
+    app.append(el("div", { class: "panel" }, el("div", { class: "row", style: "justify-content:space-between" }, el("h2", { style: "margin:0" }, "📊 Kết quả học viên (" + rows.length + " lượt nộp)"),
+      el("button", { class: "btn-soft", type: "button", onclick: load }, "↻ Tải lại")),
+      el("p", { class: "note" }, "Toàn bộ kết quả cũng nằm trong trang tính \"Kết quả\" của Google Sheet, bạn có thể lọc, sắp xếp hoặc tải về Excel ở đó."),
+      el("div", { class: "row", style: "margin:8px 0" }, lessonSel, q), box));
+    draw();
+  }
+
+  if (!hasBackend()) noBackend(); else if (PW) load(); else login();
+})();
+</script>
+</body>
+</html>
