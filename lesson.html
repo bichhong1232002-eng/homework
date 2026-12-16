@@ -45,6 +45,7 @@
     (L.lecture || []).forEach((s, i) => {
       const body = el("div", { class: "pbody" });
       box.append(el("section", { class: "part", "data-c": s.c || "lav" }, el("div", { class: "phead" }, el("div", { class: "pnum" }, String(i + 1)), el("h2", {}, s.title)), body));
+      if (s.audio && s.type !== "vocab") body.append(el("div", { class: "audbox" }, el("b", {}, "🎧 " + s.audio.label), el("audio", { controls: true, preload: "none", src: L.base + s.audio.src })));
       if (s.type === "vocab") {
         if (s.audio) body.append(el("div", { class: "audbox" }, el("b", {}, "🎧 " + s.audio.label), el("audio", { controls: true, preload: "none", src: L.base + s.audio.src })));
         const g = el("div", { class: "vgrid" });
@@ -56,7 +57,7 @@
           const first = gr.lines[0][0];
           body.append(el("div", { class: "sub" }, el("h3", {}, gr.title)),
             el("div", { class: "dialog" }, gr.lines.map(([w, t]) => el("div", { class: "bub " + (w === first ? "l" : "r") }, el("b", {}, w), t, " ", spk(t)))),
-            el("button", { class: "btn-soft", type: "button", onclick: () => { speechSynthesis && speechSynthesis.cancel(); gr.lines.forEach(([w, t]) => say(t, { queue: true, voice: w === first ? 0 : 1 })); } }, "▶ Play"));
+            el("button", { class: "btn-soft", type: "button", onclick: () => { window.VoiceKit && VoiceKit.stop ? VoiceKit.stop() : speechSynthesis.cancel(); gr.lines.forEach(([w, t]) => say(t, { queue: true, voice: w === first ? 0 : 1 })); } }, "▶ Play"));
         });
       } else if (s.type === "grammar") {
         s.items.forEach(g => { body.append(el("div", { class: "rule" }, g.rule)); g.ex.forEach(x => body.append(el("div", { class: "ex" }, spk(x), el("i", {}, x)))); if (g.note) body.append(el("div", { class: "tip" }, "💡 " + g.note)); });
@@ -65,7 +66,7 @@
       } else if (s.type === "images") {
         body.append(el("div", { class: "reading" }, s.images.map(x => el("img", { src: IMG(x.src), alt: x.alt || "", loading: "lazy" }))));
       } else if (s.type === "phrases") {
-        body.append(el("div", { class: "phr" }, s.phrases.map(([grp, en, vi]) => el("div", { class: "phrcard" }, spk(en.split(" / ")[0]), el("div", {}, el("div", { class: "grp" }, grp), el("b", {}, en), el("span", {}, vi))))));
+        body.append(el("div", { class: "phr" }, s.phrases.map(([grp, en, vi]) => el("div", { class: "phrcard" }, spk(en.split(" / ")[0]), el("div", {}, el("b", {}, en), el("span", {}, vi))))));
       } else if (s.type === "table") {
         body.append(el("div", { class: "scroll" }, el("table", { class: "uk" }, el("thead", {}, el("tr", {}, s.table.head.map(h => el("th", {}, h)))), el("tbody", {}, s.table.rows.map(r => el("tr", {}, r.map(c => el("td", {}, c))))))));
       }

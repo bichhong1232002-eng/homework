@@ -9,5 +9,5 @@ window.SITE_CONFIG = {
   TEACHER_NAME: "Ms. Hong",
   /* Giọng đọc mặc định cho mọi bài: main = giọng chính (giọng nam), second = giọng thứ hai (giọng nữ).
      Máy nào không có giọng này sẽ tự dùng giọng nam/nữ gần giống nhất. */
-  VOICES: { main: ["Mark"], second: ["Zira"] }
+  VOICES: { main: ["Andrew", "Brian", "Guy", "Christopher", "Ryan", "Google UK English Male", "Mark"], second: ["Ava", "Emma", "Jenny", "Aria", "Sonia", "Google US English", "Zira"] }
 };

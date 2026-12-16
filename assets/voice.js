@@ -2,7 +2,8 @@
 (function () {
   const KEY = "voice_prefs";
   const ok = "speechSynthesis" in window;
-  const get = () => { try { return Object.assign({ v1: "", v2: "", rate: 0.9 }, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return { v1: "", v2: "", rate: 0.9 }; } };
+  /* 2026-12-16: the "🗣 Voice" button was removed (Ms. Hong's request), so learners always get the teacher's defaults; old saved choices are ignored. */
+  const get = () => ({ v1: "", v2: "", rate: 0.9 });
   const set = p => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };
   let voices = [];
   const listeners = [];
@@ -31,11 +32,14 @@
   const SECOND = (CFGV.second || ["Zira"]).concat(["Jenny", "Aria", "Ava", "Emma", "Michelle", "Samantha", "Allison", "Susan", "Zoe", "Google US English", "Google UK English Female", "Sonia", "Libby", "Serena", "Karen", "Moira"]);
   const DEF_LABEL = [(CFGV.main || ["Mark"])[0], (CFGV.second || ["Zira"])[0]];
   function byName(n) { return n ? voices.find(v => v.name === n) : null; }
+  /* Natural (neural / premium) voices first, then the rest of the list (e.g. Mark, Zira) as a fallback. */
   function byList(list, avoid) {
-    for (const key of list) {
-      const re = new RegExp("(^|[^a-z])" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)", "i");
-      const v = voices.find(x => re.test(x.name) && x !== avoid && rank(x) > -100);
-      if (v) return v;
+    for (const min of [100, -100]) {
+      for (const key of list) {
+        const re = new RegExp("(^|[^a-z])" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)", "i");
+        const v = voices.find(x => re.test(x.name) && x !== avoid && rank(x) > min);
+        if (v) return v;
+      }
     }
     return null;
   }
@@ -46,7 +50,39 @@
     return byName(p.v2) || byList(SECOND, v1) || voices.find(v => v !== v1 && rank(v) > -100) || v1;
   }
 
+  /* ---------- pre-recorded natural voice clips (lessons/<id>/tts/, listed in window.TTS_CLIPS by tools/make_tts.py) ---------- */
+  const ckey = (v, t) => v + "|" + String(t).trim().replace(/\s+/g, " ").toLowerCase();
+  function clipFor(text, idx) {
+    const C = window.TTS_CLIPS; if (!C) return null;
+    const p = get(); if (idx ? p.v2 : p.v1) return null;          /* learner chose a browser voice → use it */
+    return C[ckey(idx, text)] || C[ckey(idx ? 0 : 1, text)] || null;
+  }
+  let cq = [], cur = null;
+  function stopClips() { cq = []; if (cur) { const a = cur; cur = null; const end = a._end; a._done = true; a.pause(); if (end) end(); } }
+  function nextClip() {
+    if (cur || !cq.length) return;
+    const j = cq.shift(); const a = new Audio((window.ASSET_RESOLVE || (x => x))(j.src));
+    cur = a; a.playbackRate = Math.max(0.5, Math.min(2, j.rate));
+    const done = () => { if (a._done) return; a._done = true; if (cur === a) cur = null; if (j.opt.onend) j.opt.onend(); nextClip(); };
+    a._end = () => { if (j.opt.onend) j.opt.onend(); };
+    a.onended = done;
+    a.onerror = () => { if (a._done) return; a._done = true; if (cur === a) cur = null; sayTTS(j.text, Object.assign({}, j.opt, { queue: true })); nextClip(); };
+    if (j.opt.onstart) j.opt.onstart();
+    a.play().catch(e => { if (e && e.name === "AbortError") return; a.onerror(); });
+  }
+  function stop() { stopClips(); if (ok) speechSynthesis.cancel(); }
+
   function say(text, opt) {
+    opt = opt || {};
+    const idx = opt.voice || 0; const src = clipFor(text, idx);
+    if (src) {
+      if (!opt.queue) stop();
+      cq.push({ src, text, opt, rate: get().rate / 0.9 * (opt.slow ? 0.92 : 1) }); nextClip(); return;
+    }
+    if (!opt.queue) stopClips();
+    sayTTS(text, opt);
+  }
+  function sayTTS(text, opt) {
     opt = opt || {};
     if (!ok) { (window.App && App.toast ? App.toast : alert)("Trình duyệt này không hỗ trợ đọc tiếng Anh. Hãy thử Chrome, Edge hoặc Safari."); return; }
     if (!opt.queue) speechSynthesis.cancel();
@@ -84,7 +120,7 @@
       const p = get();
       [s1, s2].forEach((s, i) => {
         s.innerHTML = "";
-        s.append(h("option", { value: "" }, ["Mặc định của giáo viên (" + DEF_LABEL[i] + (pick(i) && !new RegExp(DEF_LABEL[i], "i").test(pick(i).name) ? " · máy này không có, dùng " + pick(i).name.replace(/^Microsoft /, "").split(" - ")[0] : "") + ")"]));
+        s.append(h("option", { value: "" }, [window.TTS_CLIPS ? "Mặc định: giọng ghi âm tự nhiên (" + ["Andrew", "Ava"][i] + ") ⭐" : "Mặc định của giáo viên (" + DEF_LABEL[i] + (pick(i) && !new RegExp(DEF_LABEL[i], "i").test(pick(i).name) ? " · máy này không có, dùng " + pick(i).name.replace(/^Microsoft /, "").split(" - ")[0] : "") + ")"]));
         voices.forEach(v => { const o = h("option", { value: v.name }, [v.name.replace(/^Microsoft /, "") + " · " + v.lang + (rank(v) >= 100 ? " ⭐" : "")]); s.append(o); });
         s.value = (i ? p.v2 : p.v1) || "";
       });
@@ -103,7 +139,7 @@
     listeners.push(() => { if (panel.style.display === "block") fill(); });
     document.body.append(btn, panel);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+  /* Voice picker button disabled (her request 2026-12-16). To bring it back, restore: if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount(); */
 
-  window.VoiceKit = { say, voices: () => voices, rank };
+  window.VoiceKit = { say, stop, voices: () => voices, rank };
 })();

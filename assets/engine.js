@@ -222,14 +222,14 @@
       const list = b.words ? vocab.filter(v => b.words.includes(v.w)) : vocab;
       list.forEach(v => {
         const c = el("button", { class: "card", type: "button", "aria-label": v.w + ". Bấm để lật." }, el("div", { class: "in" },
-          el("div", { class: "face" }, v.g ? el("span", { class: "cardtag" }, v.g) : null, el("img", { src: IMG(v.img), alt: v.w, loading: "lazy" }), el("div", { class: "cap" }, el("b", {}, v.w), el("small", {}, v.ipa || ""), spk(v.say || v.w, v.w))),
+          el("div", { class: "face" }, el("img", { src: IMG(v.img), alt: v.w, loading: "lazy" }), el("div", { class: "cap" }, el("b", {}, v.w), el("small", {}, v.ipa || ""), spk(v.say || v.w, v.w))),
           el("div", { class: "face back" }, el("b", {}, v.vi), v.ex ? el("i", {}, "“" + v.ex + "”") : null, v.ex ? el("div", { style: "margin-top:8px" }, spk(v.ex, "câu ví dụ")) : null)));
         c.addEventListener("click", () => c.classList.toggle("flip")); g.append(c);
       });
       box.append(g);
     }
     function rAudio(box, b) {
-      const d = el("div", { class: "audbox" }, el("b", {}, "🎧 Bản đọc mẫu trong bài giảng:"));
+      const d = el("div", { class: "audbox" }, el("b", {}, b.audioTitle || "🎧 Bản đọc mẫu trong bài giảng:"));
       b.audio.forEach(a => d.append(el("span", {}, a.label), el("audio", { controls: true, preload: "none", src: RES((L.base || "") + a.src) })));
       box.append(d);
     }
@@ -241,8 +241,9 @@
       const reset = () => { playing = false; play.textContent = "▶ Play conversation"; bubs.forEach(x => x.classList.remove("now")); };
       const play = el("button", { class: "btn-main", type: "button", onclick: () => {
         if (!("speechSynthesis" in window)) { toast("Trình duyệt không hỗ trợ đọc."); return; }
-        if (playing) { speechSynthesis.cancel(); reset(); return; }
-        speechSynthesis.cancel(); playing = true; play.textContent = "⏹ Stop";
+        const stopAll = () => window.VoiceKit && VoiceKit.stop ? VoiceKit.stop() : speechSynthesis.cancel();
+        if (playing) { stopAll(); reset(); return; }
+        stopAll(); playing = true; play.textContent = "⏹ Stop";
         lines.forEach(([w, t], i) => say(t, { queue: true, voice: w === first ? 0 : 1, slow: true,
           onstart: () => { bubs.forEach(x => x.classList.remove("now")); bubs[i].classList.add("now"); },
           onend: () => { if (i === lines.length - 1) reset(); } }));
@@ -253,7 +254,7 @@
     function rImages(box, b) { box.append(el("div", { class: "reading" }, b.images.map(x => el("img", { src: IMG(x.src), alt: x.alt || "", loading: "lazy" })))); }
     function rPhrases(box, b) {
       const g = el("div", { class: "phr" });
-      b.phrases.forEach(([grp, en, vi]) => g.append(el("div", { class: "phrcard" }, spk(en.split(" / ")[0]), el("div", {}, el("div", { class: "grp" }, grp), el("b", {}, en), el("span", {}, vi)))));
+      b.phrases.forEach(([grp, en, vi]) => g.append(el("div", { class: "phrcard" }, spk(en.split(" / ")[0]), el("div", {}, el("b", {}, en), el("span", {}, vi)))));
       box.append(g);
     }
     function rTable(box, b) {
