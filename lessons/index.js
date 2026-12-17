@@ -44,5 +44,15 @@ window.LESSONS = [
     covers: ["lessons/20/img/Earrings.jpg", "lessons/20/img/Pineapple.jpg", "lessons/20/img/Sneakers.jpg"],
     shareLecture: true,
     shareHomework: true
+  },
+  {
+    id: "21",
+    title: "Lesson 21: Sports and Exercise",
+    vi: "Thể thao và tập luyện",
+    level: "A1",
+    color: "sky",
+    covers: ["lessons/21/img/Badminton.jpg", "lessons/21/img/Cycling.jpg", "lessons/21/img/Yoga.jpg"],
+    shareLecture: true,
+    shareHomework: true
   }
 ];
