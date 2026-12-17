@@ -34,5 +34,15 @@ window.LESSONS = [
     covers: ["lessons/19/img/Dress.jpg", "lessons/19/img/Sneakers.jpg", "lessons/19/img/Jacket.jpg"],
     shareLecture: true,
     shareHomework: true
+  },
+  {
+    id: "20",
+    title: "Lesson 20: Speaking Practice",
+    vi: "Luyện nói: Mua sắm",
+    level: "A1+",
+    color: "peach",
+    covers: ["lessons/20/img/Earrings.jpg", "lessons/20/img/Pineapple.jpg", "lessons/20/img/Sneakers.jpg"],
+    shareLecture: true,
+    shareHomework: true
   }
 ];
