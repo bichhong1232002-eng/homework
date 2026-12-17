@@ -54,5 +54,15 @@ window.LESSONS = [
     covers: ["lessons/21/img/Badminton.jpg", "lessons/21/img/Cycling.jpg", "lessons/21/img/Yoga.jpg"],
     shareLecture: true,
     shareHomework: true
+  },
+  {
+    id: "22",
+    title: "Lesson 22: Entertainment",
+    vi: "Giải trí",
+    level: "A1",
+    color: "lav",
+    covers: ["lessons/22/img/Sing_karaoke.jpg", "lessons/22/img/Attend_concert.jpg", "lessons/22/img/Have_picnic.jpg"],
+    shareLecture: true,
+    shareHomework: true
   }
 ];
