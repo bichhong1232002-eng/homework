@@ -207,7 +207,7 @@
         const tick = () => { const s = (Date.now() - t0) / 1000; recBtn.textContent = "⏹ Stop (" + fmtTime(s) + ")"; if (s >= MAX_SEC && mr.state === "recording") mr.stop(); };
         tick(); timer = setInterval(tick, 250);
       });
-      box.append(el("div", { class: "q" }, qhead(it.q, null, it.qvi), el("div", { class: "row" }, recBtn, b), player, out));
+      box.append(el("div", { class: "q" + (it.who ? " chatq" : "") }, it.who ? el("div", { class: "bub l" }, el("b", {}, it.who), it.line, " ", it.say ? spk(it.say) : null, viLine(it.linevi)) : null, it.img ? el("img", { class: "qimg", src: IMG(it.img), alt: "Hình minh họa", loading: "lazy" }) : null, qhead(it.q, it.say && !it.who ? spk(it.say) : null, it.qvi), el("div", { class: "row" }, recBtn, b), player, out));
       showSaved();
     }
     async function recordings() {
