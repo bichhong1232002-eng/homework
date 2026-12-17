@@ -64,5 +64,15 @@ window.LESSONS = [
     covers: ["lessons/22/img/Sing_karaoke.jpg", "lessons/22/img/Attend_concert.jpg", "lessons/22/img/Have_picnic.jpg"],
     shareLecture: true,
     shareHomework: true
+  },
+  {
+    id: "23",
+    title: "Lesson 23: Living Spaces",
+    vi: "Không gian sống",
+    level: "A1",
+    color: "mint",
+    covers: ["lessons/23/img/Balcony.jpg", "lessons/23/img/Lift.jpg", "lessons/23/img/Apartment.jpg"],
+    shareLecture: true,
+    shareHomework: true
   }
 ];
