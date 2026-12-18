@@ -234,3 +234,7 @@ body.no-topbar .hwbar{top:8px}
 
 .hero{margin-bottom:6px}
 .hwbar{margin:0 0 8px}
+
+/* 2026-12-18: nút nhỏ gọn (Check, Hint, loa, Record, See examples...) */
+.btn-main,.btn-soft,.btn-pink,.rec{min-height:32px;padding:4px 13px;font-size:14.5px;border-radius:10px;border-width:1.5px}
+.spk,.card .spk{min-height:28px;min-width:28px;padding:2px 7px;font-size:14px;border-width:1.5px}

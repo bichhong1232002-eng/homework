@@ -1,11 +1,4 @@
-﻿/* ====== DANH SÁCH TẤT CẢ BÀI HỌC ======
-   Mỗi bài là một dòng { ... }. Tiêu đề viết dạng "Lesson <số>: <Tên bài>" (bài tập sẽ tự hiện "Homework Lesson …"). Thêm bài mới: sao chép một dòng, đổi id, tiêu đề, ảnh bìa,
-   rồi tạo thư mục lessons/<id>/ có file data.js (xem lessons/_mau/data.js).
-
-   shareLecture / shareHomework: chỉ dùng khi CHƯA kết nối Google Sheets.
-   Khi đã kết nối, giáo viên bật/tắt chia sẻ ở trang teacher.html (hoặc tick ô trong Google Sheet). */
-window.LESSONS = [
-  {
+/* ====== DANH SÁCH  {
     id: "11",
     title: "Lesson 11: Common Adjectives",
     vi: "Tính từ thông dụng",
@@ -15,26 +8,13 @@ window.LESSONS = [
     shareLecture: true,
     shareHomework: true
   },
-  {
-    id: "12",
-    title: "Lesson 12: Food and Drink",
-    vi: "Đồ ăn và thức uống",
-    level: "A1",
-    color: "peach",
-    covers: ["lessons/12/img/Pizza.jpg", "lessons/12/img/Smoothie.jpg", "lessons/12/img/Fried_chicken.jpg"],
-    shareLecture: true,
-    shareHomework: true
-  },
-  {
-    id: "13",
-    title: "Lesson 13: Emotions",
-    vi: "Cảm xúc",
-    level: "A1",
-    color: "pink",
-    covers: ["lessons/13/img/Excited.jpg", "lessons/13/img/Angry.jpg", "lessons/13/img/Happy.jpg"],
-    shareLecture: true,
-    shareHomework: true
-  },
+ TẤT CẢ BÀI HỌC ======
+   Mỗi bài là một dòng { ... }. Tiêu đề viết dạng "Lesson <số>: <Tên bài>" (bài tập sẽ tự hiện "Homework Lesson …"). Thêm bài mới: sao chép một dòng, đổi id, tiêu đề, ảnh bìa,
+   rồi tạo thư mục lessons/<id>/ có file data.js (xem lessons/_mau/data.js).
+
+   shareLecture / shareHomework: chỉ dùng khi CHƯA kết nối Google Sheets.
+   Khi đã kết nối, giáo viên bật/tắt chia sẻ ở trang teacher.html (hoặc tick ô trong Google Sheet). */
+window.LESSONS = [
   {
     id: "16",
     title: "Lesson 16: Appearance and Personality",
@@ -155,4 +135,3 @@ window.LESSONS = [
     shareLecture: true,
     shareHomework: true
   }];
-

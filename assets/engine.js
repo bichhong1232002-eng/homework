@@ -116,7 +116,7 @@
     function rTiles(it, box, tokens, answer, joiner, isLetter, title) {
       const pool = el("div", { class: "chips pool" }); const area = el("div", { class: "chips" }); const fb = el("div");
       const chk = el("button", { class: "btn-main", type: "button", onclick: () => go() }, "Check");
-      const clr = el("button", { type: "button", onclick: () => { if (!R[it.id]) { placed = []; draw(); } } }, "Clear");
+      const clr = el("button", { class: "btn-soft", type: "button", onclick: () => { if (!R[it.id]) { placed = []; draw(); } } }, "Clear");
       let order = shuffle(tokens.map((_, i) => i)); let n = 0;
       while (order.map(i => tokens[i]).join(joiner) === answer && n++ < 10) order = shuffle(order);
       let placed = [];
