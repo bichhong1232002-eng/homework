@@ -120,18 +120,18 @@
       const imgOf = w => { const v = vocab.find(x => x.w.split(" /")[0] === w); return v ? v.img : w; };
       it.pairs.forEach((p, i) => {
         const b = el("button", { class: "mpic", type: "button", "aria-label": "Picture " + (i + 1), onclick: () => { if (R[ids[i]]) return; Object.values(Lb).forEach(x => x.classList.remove("sel")); sel = i; b.classList.add("sel"); } },
-          el("img", { src: IMG(imgOf(p)), alt: "", loading: "lazy" }), el("span", { class: "note" }, "Picture " + (i + 1)));
+          ...(it.left ? [el("span", { class: "note", style: "font-weight:600;font-size:17px;padding:8px 12px" }, it.left[i])] : [el("img", { src: IMG(imgOf(p)), alt: "", loading: "lazy" }), el("span", { class: "note" }, "Picture " + (i + 1))]));
         Lb[i] = b; left.append(b);
       });
       shuffle(it.pairs.map((_, i) => i)).forEach(i => { const b = el("button", { class: "mword", type: "button", onclick: () => tryM(i, b) }, it.pairs[i]); Rb[i] = b; right.append(b); });
-      function done(i) { Lb[i].classList.remove("sel"); Lb[i].classList.add("matched"); Rb[i].classList.add("matched"); Lb[i].disabled = true; Rb[i].disabled = true; Lb[i].querySelector("span").textContent = "✔ " + it.pairs[i]; }
+      function done(i) { Lb[i].classList.remove("sel"); Lb[i].classList.add("matched"); Rb[i].classList.add("matched"); Lb[i].disabled = true; Rb[i].disabled = true; Lb[i].querySelector("span").textContent = "✔ " + (it.left ? it.left[i] : it.pairs[i]); }
       function tryM(i, b) {
-        if (sel === null) { toast("Hãy bấm vào một hình (Picture) ở cột trái trước."); return; }
+        if (sel === null) { toast(it.left ? "Hãy bấm vào một câu ở cột trái trước." : "Hãy bấm vào một hình (Picture) ở cột trái trước."); return; }
         if (i === sel) { if (!R[ids[i]]) R[ids[i]] = { ok: !Lb[i]._miss, v: it.pairs[i] }; save(); done(i); say(it.pairs[i]); sel = null; update(); check(); }
         else { Lb[sel]._miss = true; b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 400); fb.innerHTML = ""; fb.append(el("div", { class: "fb bad" }, "✘ Chưa đúng, thử lại nhé! (Picture này sẽ không được tính điểm)")); }
       }
       function check() { if (ids.every(x => R[x])) { fb.innerHTML = ""; fb.append(el("div", { class: "fb ok" }, "🎉 Hoàn thành! Đúng ngay lần đầu: " + ids.filter(x => R[x].ok).length + "/" + ids.length + ".")); } }
-      box.append(el("div", { class: "q" }, qhead(GENQ.match[0], null, GENQ.match[1]), el("div", { class: "match" }, left, right), fb));
+      box.append(el("div", { class: "q" }, it.left ? null : qhead(GENQ.match[0], null, GENQ.match[1]), el("div", { class: "match" }, left, right), fb));
       it.pairs.forEach((_, i) => { if (R[ids[i]]) done(i); }); check();
     }
     function rErr(it, box) {
@@ -275,7 +275,7 @@
       p.blocks.forEach(b => {
         const pre = "[" + (/^\d/.test(b.sub) ? b.sub.split(" ·")[0] : "Phần " + p.n) + "] ";
         (b.items || []).forEach(it => {
-          if (it.t === "match") it.pairs.forEach((x, i) => out.push({ id: it.id + "_" + i, q: pre + "Picture " + (i + 1), ans: x }));
+          if (it.t === "match") it.pairs.forEach((x, i) => out.push({ id: it.id + "_" + i, q: pre + (it.left ? it.left[i] : "Picture " + (i + 1)), ans: x }));
           else if (SCORED.includes(it.t)) out.push({ id: it.id, q: (it.pre || pre) + qlabel(it), ans: it.t === "mcq" ? it.o[it.a] : it.t === "type" ? it.ans[0] : it.t === "err" ? it.fix : it.t === "scramble" ? it.word : it.ans });
         });
       });

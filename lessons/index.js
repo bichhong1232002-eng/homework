@@ -74,5 +74,34 @@ window.LESSONS = [
     covers: ["lessons/23/img/Balcony.jpg", "lessons/23/img/Lift.jpg", "lessons/23/img/Apartment.jpg"],
     shareLecture: true,
     shareHomework: true
-  }
-];
+  },
+  {
+    id: "24",
+    title: "Lesson 24: Places",
+    vi: "Địa điểm",
+    level: "A1",
+    color: "sky",
+    covers: ["lessons/24/img/Bakery.jpg", "lessons/24/img/Coffee_shop.jpg", "lessons/24/img/Bus_stop.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
+    id: "25",
+    title: "Lesson 25: Past events",
+    vi: "Các sự kiện trong quá khứ",
+    level: "A1",
+    color: "peach",
+    covers: ["lessons/25/img/Back_to_the_past.jpg", "lessons/25/img/Then_and_now.jpg", "lessons/25/img/Was_and_were.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
+    id: "26",
+    title: "Lesson 26: Past events 2",
+    vi: "Các sự kiện trong quá khứ 2",
+    level: "A1",
+    color: "lemon",
+    covers: ["lessons/26/img/Eat.jpg", "lessons/26/img/Drink.jpg", "lessons/26/img/Win.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  }];
