@@ -104,4 +104,14 @@ window.LESSONS = [
     covers: ["lessons/26/img/Eat.jpg", "lessons/26/img/Drink.jpg", "lessons/26/img/Win.jpg"],
     shareLecture: true,
     shareHomework: true
+  },
+  {
+    id: "27",
+    title: "Lesson 27: My last weekend",
+    vi: "Cuối tuần vừa rồi",
+    level: "A1",
+    color: "mint",
+    covers: ["lessons/27/img/Eat.jpg", "lessons/27/img/Drive.jpg", "lessons/27/img/Write.jpg"],
+    shareLecture: true,
+    shareHomework: true
   }];
