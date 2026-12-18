@@ -6,6 +6,26 @@
    Khi đã kết nối, giáo viên bật/tắt chia sẻ ở trang teacher.html (hoặc tick ô trong Google Sheet). */
 window.LESSONS = [
   {
+    id: "9",
+    title: "Lesson 9: Jobs",
+    vi: "Nghề nghiệp",
+    level: "A1",
+    color: "mint",
+    covers: ["lessons/9/img/Nurse.jpg", "lessons/9/img/Pilot.jpg", "lessons/9/img/Firefighter.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
+    id: "10",
+    title: "Lesson 10: A typical day",
+    vi: "Một ngày thường nhật",
+    level: "A1",
+    color: "peach",
+    covers: ["lessons/10/img/Wake_up.jpg", "lessons/10/img/Cook_dinner.jpg", "lessons/10/img/Go_to_bed.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
     id: "11",
     title: "Lesson 11: Common Adjectives",
     vi: "Tính từ thông dụng",
@@ -42,6 +62,16 @@ window.LESSONS = [
     level: "A1",
     color: "lav",
     covers: ["lessons/16/img/Curly.jpg", "lessons/16/img/Friendly.jpg", "lessons/16/img/Muscular.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
+    id: "17",
+    title: "Lesson 17: Seasons and Weather",
+    vi: "Các mùa và thời tiết",
+    level: "A1",
+    color: "lemon",
+    covers: ["lessons/17/img/Sunny.jpg", "lessons/17/img/Rainy.jpg", "lessons/17/img/Snowy.jpg"],
     shareLecture: true,
     shareHomework: true
   },
