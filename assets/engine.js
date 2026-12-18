@@ -80,6 +80,39 @@
       box.append(el("div", { class: "q" }, qhead(it.q, it.say ? spk(it.say) : null, it.qvi), el("div", { class: "row" }, inp, chk, hb), ht, fb));
       if (R[it.id]) lock(R[it.id].v, R[it.id].ok);
     }
+    /* cloze: a whole passage (or dialogue) with many gaps. text = lines separated by \n, gaps written {{answer|alt answer}} */
+    function clozeGaps(it) { const out = []; String(it.text).replace(/\{\{([^}]*)\}\}/g, (m, s) => { out.push(s.split("|")); return m; }); return out; }
+    function rCloze(it, box) {
+      const gaps = []; const wrap = el("div", { class: "cloze", style: "line-height:2.2;font-size:17px" });
+      it.text.split("\n").forEach(line => {
+        const p = el("p", { style: "margin:4px 0" });
+        const sp = line.match(/^([A-Za-z ]{2,14}:)\s*(.*)$/); if (sp) { p.append(el("b", {}, sp[1] + " ")); line = sp[2]; }
+        line.split(/\{\{([^}]*)\}\}/).forEach((s, i) => {
+          if (i % 2 === 0) { if (s) p.append(s); return; }
+          const ans = s.split("|"); const inp = el("input", { type: "text", "aria-label": "Gap " + (gaps.length + 1), autocomplete: "off", autocapitalize: "off", spellcheck: "false", style: "display:inline-block;width:" + Math.max(6, ans[0].length + 2) + "ch;min-width:64px;max-width:100%;padding:1px 6px;margin:0 3px;font-size:16px;text-align:center;border:1.5px solid #8a8fa3;border-radius:8px;background:#fff" });
+          const note = el("span", { style: "font-size:14px;font-weight:700;color:#b3261e" });
+          gaps.push({ ans, inp, note }); p.append(inp, note);
+        });
+        wrap.append(p);
+      });
+      const ids = gaps.map((_, i) => it.id + "_" + i); const fb = el("div");
+      const chk = el("button", { class: "btn-main", type: "button", onclick: () => go() }, "Check");
+      const hb = el("button", { class: "btn-soft", type: "button", onclick: () => { gaps.forEach(g => { if (!g.inp.disabled && !g.inp.value) g.inp.placeholder = g.ans[0].charAt(0) + "…"; }); hb.disabled = true; } }, "💡 Hint");
+      function lock() {
+        gaps.forEach((g, i) => { const r = R[ids[i]]; g.inp.value = r.v; g.inp.disabled = true; g.inp.style.borderColor = r.ok ? "#2e8b57" : "#b3261e"; g.inp.style.background = r.ok ? "#e6f6ec" : "#fdecea"; if (!r.ok) g.note.textContent = " → " + g.ans[0] + " "; });
+        chk.disabled = true; hb.disabled = true;
+        const n = ids.filter(x => R[x].ok).length;
+        feedback(fb, n === ids.length, "Đúng " + n + "/" + ids.length + " chỗ trống. " + (it.e || ""));
+      }
+      function go() {
+        if (R[ids[0]]) return;
+        if (!gaps.some(g => g.inp.value.trim())) { toast("Hãy nghe và điền các chỗ trống trước nhé."); return; }
+        gaps.forEach((g, i) => { const v = g.inp.value.trim(); R[ids[i]] = { ok: !!v && g.ans.some(a => norm(a) === norm(v)), v }; });
+        save(); lock(); update();
+      }
+      box.append(el("div", { class: "q" }, wrap, el("div", { class: "row" }, chk, hb), fb));
+      if (R[ids[0]]) lock();
+    }
     function rTiles(it, box, tokens, answer, joiner, isLetter, title) {
       const pool = el("div", { class: "chips pool" }); const area = el("div", { class: "chips" }); const fb = el("div");
       const chk = el("button", { class: "btn-main", type: "button", onclick: () => go() }, "Check");
@@ -276,6 +309,7 @@
         const pre = "[" + (/^\d/.test(b.sub) ? b.sub.split(" ·")[0] : "Phần " + p.n) + "] ";
         (b.items || []).forEach(it => {
           if (it.t === "match") it.pairs.forEach((x, i) => out.push({ id: it.id + "_" + i, q: pre + (it.left ? it.left[i] : "Picture " + (i + 1)), ans: x }));
+          else if (it.t === "cloze") clozeGaps(it).forEach((a, i) => out.push({ id: it.id + "_" + i, q: pre + "Dictation – gap " + (i + 1), ans: a[0] }));
           else if (SCORED.includes(it.t)) out.push({ id: it.id, q: (it.pre || pre) + qlabel(it), ans: it.t === "mcq" ? it.o[it.a] : it.t === "type" ? it.ans[0] : it.t === "err" ? it.fix : it.t === "scramble" ? it.word : it.ans });
         });
       });
@@ -302,7 +336,7 @@
           Array.isArray(b.d) ? el("ul", { class: "remind" }, b.d.map(x => el("li", {}, el("b", {}, x.en), viLine(x.vi), x.ex ? el("div", { class: "ex" }, spk(x.ex), el("i", {}, x.ex)) : null)))
             : b.d ? el("p", {}, b.d) : null, b.dvi ? el("p", { class: "vi-desc" }, b.dvi) : null));
         if (b.flash) rFlash(body, b); if (b.audio) rAudio(body, b); if (b.dialog) rDialog(body, b); if (b.images) rImages(body, b); if (b.phrases) rPhrases(body, b); if (b.table) rTable(body, b);
-        (b.items || []).forEach(it => { if (b.noPrompt) it._np = true; }); (b.items || []).forEach(it => ({ mcq: rMCQ, type: rType, order: rOrder, scramble: rScramble, match: rMatch, err: rErr, speak: rSpeak, free: rFree }[it.t] || (() => {}))(it, body));
+        (b.items || []).forEach(it => { if (b.noPrompt) it._np = true; }); (b.items || []).forEach(it => ({ mcq: rMCQ, type: rType, cloze: rCloze, order: rOrder, scramble: rScramble, match: rMatch, err: rErr, speak: rSpeak, free: rFree }[it.t] || (() => {}))(it, body));
       });
       body.append(el("div", { class: "pscore", "data-ps": p.id }));
     });

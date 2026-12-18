@@ -114,4 +114,14 @@ window.LESSONS = [
     covers: ["lessons/27/img/Eat.jpg", "lessons/27/img/Drive.jpg", "lessons/27/img/Write.jpg"],
     shareLecture: true,
     shareHomework: true
+  },
+  {
+    id: "28",
+    title: "Lesson 28: Listening Practice",
+    vi: "Luyện nghe",
+    level: "A1",
+    color: "sky",
+    covers: ["lessons/28/img/t10_q3.jpg", "lessons/28/img/t10_q2.jpg", "lessons/28/img/t22_q1.jpg"],
+    shareLecture: true,
+    shareHomework: true
   }];
