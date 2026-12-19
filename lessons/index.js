@@ -16,6 +16,16 @@ window.LESSONS = [
     shareHomework: true
   },
   {
+    id: "2",
+    title: "Lesson 2: Consonants",
+    vi: "Phụ âm",
+    level: "A1",
+    color: "sky",
+    covers: ["lessons/2/img/c01.jpg", "lessons/2/img/c15.jpg", "lessons/2/img/c22.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
     id: "3",
     title: "Lesson 3: Pronunciation Rules",
     vi: "Quy tắc phát âm",
