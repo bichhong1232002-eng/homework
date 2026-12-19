@@ -6,6 +6,16 @@
    Khi đã kết nối, giáo viên bật/tắt chia sẻ ở trang teacher.html (hoặc tick ô trong Google Sheet). */
 window.LESSONS = [
   {
+    id: "1",
+    title: "Lesson 1: Vowels",
+    vi: "Nguyên âm",
+    level: "A1",
+    color: "pink",
+    covers: ["lessons/1/img/v01.jpg", "lessons/1/img/v08.jpg", "lessons/1/img/v18.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
     id: "3",
     title: "Lesson 3: Pronunciation Rules",
     vi: "Quy tắc phát âm",
