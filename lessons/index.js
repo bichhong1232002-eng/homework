@@ -6,6 +6,16 @@
    Khi đã kết nối, giáo viên bật/tắt chia sẻ ở trang teacher.html (hoặc tick ô trong Google Sheet). */
 window.LESSONS = [
   {
+    id: "4",
+    title: "Lesson 4: Personal Information",
+    vi: "Thông tin cá nhân",
+    level: "A1",
+    color: "sky",
+    covers: ["lessons/4/img/Flag_Vietnam.jpg", "lessons/4/img/Full_name.jpg", "lessons/4/img/Phone_number.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
     id: "5",
     title: "Lesson 5: Numbers, Dates and Time",
     vi: "Số đếm, ngày tháng và thời gian",
@@ -222,6 +232,16 @@ window.LESSONS = [
     level: "A1",
     color: "sky",
     covers: ["lessons/28/img/t10_q3.jpg", "lessons/28/img/t10_q2.jpg", "lessons/28/img/t22_q1.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
+    id: "29",
+    title: "Lesson 29: Revision",
+    vi: "Ôn tập",
+    level: "A1",
+    color: "peach",
+    covers: ["lessons/29/img/gallery.jpg", "lessons/29/img/cafe.jpg", "lessons/29/img/neighborhood.jpg"],
     shareLecture: true,
     shareHomework: true
   }];
