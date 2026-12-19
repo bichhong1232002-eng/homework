@@ -70,7 +70,7 @@
       if (R[it.id]) { paint(it.o.indexOf(R[it.id].v)); msg(R[it.id].ok); }
     }
     function rType(it, box) {
-      const inp = el("input", { type: "text", placeholder: "Type your answer…", "aria-label": "Câu trả lời", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+      const inp = el("input", { type: "text", "aria-label": "Câu trả lời", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
       const fb = el("div"); const chk = el("button", { class: "btn-main", type: "button", onclick: () => go() }, "Check");
       const ht = el("div", { class: "hint", style: "display:none" }, "💡 " + (it.hint || ""));
       const hb = it.hint ? el("button", { class: "btn-soft", type: "button", onclick: () => (ht.style.display = "block") }, "💡 Hint") : null;
@@ -166,6 +166,41 @@
       function check() { if (ids.every(x => R[x])) { fb.innerHTML = ""; fb.append(el("div", { class: "fb ok" }, "🎉 Hoàn thành! Đúng ngay lần đầu: " + ids.filter(x => R[x].ok).length + "/" + ids.length + ".")); } }
       box.append(el("div", { class: "q" }, it.left ? null : qhead(GENQ.match[0], null, GENQ.match[1]), el("div", { class: "match" }, left, right), fb));
       it.pairs.forEach((_, i) => { if (R[ids[i]]) done(i); }); check();
+    }
+    function rSort(it, box) {
+      if (!document.getElementById("sort-css")) { const st = document.createElement("style"); st.id = "sort-css"; st.textContent =
+        ".sortbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px;margin:10px 0;border:3px solid #ff8fab;border-radius:18px;background:linear-gradient(135deg,#fff3c4,#ffe0ec);box-shadow:0 6px 18px rgba(255,120,150,.28);min-height:64px}" +
+        ".sortbank .sw,.sortcol .sw{padding:8px 14px;border-radius:12px;border:2px solid #d8cfe8;background:#fff;font-size:17px;font-weight:700;cursor:grab;user-select:none;touch-action:none}" +
+        ".sortbank .sw.sel{outline:3px solid #6b4ad6;background:#efe9ff}.sortcols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}" +
+        ".sortcol{border:2px dashed #b9a9e0;border-radius:14px;background:#faf8ff;padding:8px;min-height:150px;display:flex;flex-direction:column;gap:6px;align-items:stretch}" +
+        ".sortcol h4{margin:0 0 4px;text-align:center;font-size:16px;color:#4b3a8f}.sortcol.over{background:#efe9ff;border-color:#6b4ad6}" +
+        ".sortcol .sw{background:#e6f6ec;border-color:#2e8b57;cursor:default;text-align:center}.sw.shake{animation:shk .4s}" +
+        "@media(max-width:560px){.sortcols{gap:6px}.sortcol{padding:5px}.sortbank .sw,.sortcol .sw{font-size:15px;padding:6px 8px}}";
+        document.head.appendChild(st); }
+      const fb = el("div"); const ids = it.words.map((_, i) => it.id + "_" + i); let sel = null; const W = {};
+      const bank = el("div", { class: "sortbank" }); const cols = el("div", { class: "sortcols" }); const C = [];
+      function place(i, c) {
+        const x = it.words[i];
+        if (x.c === c) { if (!R[ids[i]]) R[ids[i]] = { ok: !W[i]._miss, v: it.cols[c] }; save(); finish(i, c); say(x.w); update(); check(); }
+        else { W[i]._miss = true; W[i].classList.add("shake"); setTimeout(() => W[i].classList.remove("shake"), 400); fb.innerHTML = ""; fb.append(el("div", { class: "fb bad" }, "✘ Chưa đúng, thử lại nhé! (Từ này sẽ không được tính điểm)")); }
+      }
+      function finish(i, c) { const b = W[i]; b.draggable = false; b.classList.remove("sel"); b.onclick = null; C[c].append(b); if (sel === i) sel = null; }
+      it.cols.forEach((name, c) => {
+        const col = el("div", { class: "sortcol" }, el("h4", {}, name)); C.push(col);
+        col.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("over"); }); col.addEventListener("dragleave", () => col.classList.remove("over"));
+        col.addEventListener("drop", e => { e.preventDefault(); col.classList.remove("over"); const i = +e.dataTransfer.getData("text/plain"); if (!isNaN(i) && !R[ids[i]]) place(i, c); });
+        col.addEventListener("click", () => { if (sel !== null && !R[ids[sel]]) place(sel, c); });
+        cols.append(col);
+      });
+      shuffle(it.words.map((_, i) => i)).forEach(i => {
+        const b = el("button", { class: "sw", type: "button", draggable: "true" }, it.words[i].w); W[i] = b;
+        b.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", String(i)); });
+        b.onclick = e => { e.stopPropagation(); Object.values(W).forEach(x => x.classList.remove("sel")); sel = i; b.classList.add("sel"); };
+        bank.append(b);
+      });
+      function check() { if (ids.every(x => R[x])) { fb.innerHTML = ""; fb.append(el("div", { class: "fb ok" }, "🎉 Hoàn thành! Đúng ngay lần đầu: " + ids.filter(x => R[x].ok).length + "/" + ids.length + ".")); } }
+      box.append(el("div", { class: "q" }, bank, cols, fb));
+      it.words.forEach((x, i) => { if (R[ids[i]]) finish(i, x.c); }); check();
     }
     function rErr(it, box) {
       const words = it.s.split(" "); const fb = el("div");
@@ -308,7 +343,8 @@
       p.blocks.forEach(b => {
         const pre = "[" + (/^\d/.test(b.sub) ? b.sub.split(" ·")[0] : "Phần " + p.n) + "] ";
         (b.items || []).forEach(it => {
-          if (it.t === "match") it.pairs.forEach((x, i) => out.push({ id: it.id + "_" + i, q: pre + (it.left ? it.left[i] : "Picture " + (i + 1)), ans: x }));
+          if (it.t === "sort") it.words.forEach((x, i) => out.push({ id: it.id + "_" + i, q: pre + x.w, ans: it.cols[x.c] }));
+      else if (it.t === "match") it.pairs.forEach((x, i) => out.push({ id: it.id + "_" + i, q: pre + (it.left ? it.left[i] : "Picture " + (i + 1)), ans: x }));
           else if (it.t === "cloze") clozeGaps(it).forEach((a, i) => out.push({ id: it.id + "_" + i, q: pre + "Dictation – gap " + (i + 1), ans: a[0] }));
           else if (SCORED.includes(it.t)) out.push({ id: it.id, q: (it.pre || pre) + qlabel(it), ans: it.t === "mcq" ? it.o[it.a] : it.t === "type" ? it.ans[0] : it.t === "err" ? it.fix : it.t === "scramble" ? it.word : it.ans });
         });
@@ -336,7 +372,7 @@
           Array.isArray(b.d) ? el("ul", { class: "remind" }, b.d.map(x => el("li", {}, el("b", {}, x.en), viLine(x.vi), x.ex ? el("div", { class: "ex" }, spk(x.ex), el("i", {}, x.ex)) : null)))
             : b.d ? el("p", {}, b.d) : null, b.dvi ? el("p", { class: "vi-desc" }, b.dvi) : null));
         if (b.flash) rFlash(body, b); if (b.audio) rAudio(body, b); if (b.dialog) rDialog(body, b); if (b.images) rImages(body, b); if (b.phrases) rPhrases(body, b); if (b.table) rTable(body, b);
-        (b.items || []).forEach(it => { if (b.noPrompt) it._np = true; }); (b.items || []).forEach(it => ({ mcq: rMCQ, type: rType, cloze: rCloze, order: rOrder, scramble: rScramble, match: rMatch, err: rErr, speak: rSpeak, free: rFree }[it.t] || (() => {}))(it, body));
+        (b.items || []).forEach(it => { if (b.noPrompt) it._np = true; }); (b.items || []).forEach(it => ({ mcq: rMCQ, type: rType, cloze: rCloze, order: rOrder, scramble: rScramble, match: rMatch, sort: rSort, err: rErr, speak: rSpeak, free: rFree }[it.t] || (() => {}))(it, body));
       });
       body.append(el("div", { class: "pscore", "data-ps": p.id }));
     });

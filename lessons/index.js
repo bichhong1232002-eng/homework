@@ -1,10 +1,50 @@
-﻿/* ====== DANH SÁCH TẤT CẢ BÀI HỌC ======
+/* ====== DANH SÁCH TẤT CẢ BÀI HỌC ======
    Mỗi bài là một dòng { ... }. Tiêu đề viết dạng "Lesson <số>: <Tên bài>" (bài tập sẽ tự hiện "Homework Lesson …"). Thêm bài mới: sao chép một dòng, đổi id, tiêu đề, ảnh bìa,
    rồi tạo thư mục lessons/<id>/ có file data.js (xem lessons/_mau/data.js).
 
    shareLecture / shareHomework: chỉ dùng khi CHƯA kết nối Google Sheets.
    Khi đã kết nối, giáo viên bật/tắt chia sẻ ở trang teacher.html (hoặc tick ô trong Google Sheet). */
 window.LESSONS = [
+  {
+    id: "5",
+    title: "Lesson 5: Numbers, Dates and Time",
+    vi: "Số đếm, ngày tháng và thời gian",
+    level: "A1",
+    color: "lav",
+    covers: ["lessons/5/img/calendar_14.png", "lessons/5/img/alarm_clock.png", "lessons/5/img/digital_clock.png"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
+    id: "6",
+    title: "Lesson 6: Family members",
+    vi: "Các thành viên trong gia đình",
+    level: "A1",
+    color: "pink",
+    covers: ["lessons/6/img/Mother.jpg", "lessons/6/img/Grandfather.jpg", "lessons/6/img/Cousin.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
+    id: "7",
+    title: "Lesson 7: Small Things",
+    vi: "Những món đồ nhỏ",
+    level: "A1",
+    color: "pink",
+    covers: ["lessons/7/img/Mobile_phone.jpg", "lessons/7/img/Wallet.jpg", "lessons/7/img/Umbrella.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
+  {
+    id: "8",
+    title: "Lesson 8: My home",
+    vi: "Ngôi nhà của tôi",
+    level: "A1",
+    color: "mint",
+    covers: ["lessons/8/img/cover1.jpg", "lessons/8/img/cover2.jpg", "lessons/8/img/cover3.jpg"],
+    shareLecture: true,
+    shareHomework: true
+  },
   {
     id: "9",
     title: "Lesson 9: Jobs",
